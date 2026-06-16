@@ -9,6 +9,8 @@ const routes = [
     redirect: '/dashboard',
     children: [
       { path: 'dashboard', component: () => import('../views/Dashboard.vue') },
+      { path: 'car-request', component: () => import('../views/CarRequest.vue') },
+      { path: 'request-approval', component: () => import('../views/RequestApproval.vue') },
       { path: 'vehicles', component: () => import('../views/Vehicles.vue') },
       { path: 'drivers', component: () => import('../views/Drivers.vue') },
       { path: 'dispatch', component: () => import('../views/Dispatch.vue') },

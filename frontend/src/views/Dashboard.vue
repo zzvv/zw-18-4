@@ -1,7 +1,7 @@
 <template>
   <div class="dashboard">
     <el-row :gutter="16">
-      <el-col :span="6" v-for="item in statCards" :key="item.label">
+      <el-col :span="8" v-for="item in statCards" :key="item.label">
         <el-card shadow="hover" class="stat-card">
           <div class="stat-value" :style="{ color: item.color }">{{ item.value }}</div>
           <div class="stat-label">{{ item.label }}</div>
@@ -85,12 +85,12 @@ function fmtDateTime(d) {
 }
 
 function statusText(s) {
-  const map = { pending: '待派车', assigned: '已派车', in_progress: '进行中', completed: '已完成' }
+  const map = { pending: '待派车', assigned: '已派车', completed: '已完成' }
   return map[s] || s
 }
 
 function statusType(s) {
-  const map = { pending: 'info', assigned: 'warning', in_progress: 'primary', completed: 'success' }
+  const map = { pending: 'info', assigned: 'warning', completed: 'success' }
   return map[s] || 'info'
 }
 
@@ -103,6 +103,7 @@ onMounted(async () => {
     { label: '出车中', value: s.on_duty_vehicles, color: '#e6a23c' },
     { label: '维修中', value: s.in_repair_vehicles, color: '#f56c6c' },
     { label: '司机总数', value: s.total_drivers, color: '#409eff' },
+    { label: '待审核申请', value: s.pending_requests || 0, color: '#e6a23c' },
     { label: '待派车', value: s.pending_dispatches, color: '#909399' },
     { label: '今日完成', value: s.completed_dispatches_today, color: '#67c23a' },
     { label: '本月费用', value: '¥' + (s.total_expenses_this_month || 0).toFixed(2), color: '#f56c6c' },

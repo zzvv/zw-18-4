@@ -65,7 +65,7 @@ CREATE TABLE IF NOT EXISTS dispatch_orders (
     fuel_cost DECIMAL(10,2) DEFAULT 0,
     toll_cost DECIMAL(10,2) DEFAULT 0,
     parking_cost DECIMAL(10,2) DEFAULT 0,
-    status ENUM('pending','assigned','in_progress','completed','cancelled') DEFAULT 'pending',
+    status ENUM('pending','assigned','completed','cancelled') DEFAULT 'pending',
     remark TEXT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (vehicle_id) REFERENCES vehicles(id),
@@ -121,7 +121,7 @@ INSERT INTO dispatch_orders (order_no, vehicle_id, driver_id, applicant_name, ap
 ('CC202406010001', 1, 1, '张三', '市场部', '首都机场', '客户接待', '2024-06-01 08:00:00', '2024-06-01 12:00:00', '2024-06-01 08:05:00', '2024-06-01 11:30:00', 45200, 45450, 180.00, 25.00, 'completed'),
 ('CC202406010002', 2, 2, '李四', '销售部', '天津分公司', '商务洽谈', '2024-06-01 09:00:00', '2024-06-01 18:00:00', '2024-06-01 09:00:00', '2024-06-01 17:45:00', 68900, 69480, 280.00, 85.00, 'completed'),
 ('CC202406020001', NULL, NULL, '王五', '行政部', '会展中心', '展会运输', '2024-06-02 07:00:00', '2024-06-02 19:00:00', NULL, NULL, NULL, NULL, 0, 0, 'pending'),
-('CC202406020002', 3, 3, '赵六', '人力资源部', '大学城', '校园招聘', '2024-06-02 13:00:00', '2024-06-02 17:00:00', '2024-06-02 13:10:00', NULL, 28500, NULL, 0, 0, 'in_progress');
+('CC202406020002', 3, 3, '赵六', '人力资源部', '大学城', '校园招聘', '2024-06-02 13:00:00', '2024-06-02 17:00:00', '2024-06-02 13:10:00', NULL, 28500, NULL, 0, 0, 'assigned'),
 
 INSERT INTO maintenance_records (vehicle_id, maintenance_type, scheduled_date, actual_date, mileage, cost, content, provider, status) VALUES
 (1, 'maintenance', '2024-06-10', NULL, 46000, 1200.00, '常规保养：机油、机滤、空滤更换', '4S店', 'scheduled'),
@@ -136,3 +136,27 @@ INSERT INTO expenses (vehicle_id, expense_type, amount, date, mileage, remark) V
 (2, 'toll', 85.00, '2024-06-01', 69480, '京津高速往返'),
 (1, 'parking', 45.00, '2024-06-01', 45450, '机场停车'),
 (3, 'fuel', 280.00, '2024-06-02', 28500, '校园招聘');
+
+CREATE TABLE IF NOT EXISTS car_requests (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    request_no VARCHAR(50) NOT NULL UNIQUE,
+    applicant_id INT NOT NULL,
+    applicant_name VARCHAR(50),
+    applicant_dept VARCHAR(50),
+    destination VARCHAR(200) NOT NULL,
+    purpose VARCHAR(200) NOT NULL,
+    expected_time DATETIME NOT NULL,
+    status ENUM('pending','approved','rejected') DEFAULT 'pending',
+    reject_reason TEXT,
+    dispatch_order_id INT,
+    reviewed_by INT,
+    reviewed_at DATETIME,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (applicant_id) REFERENCES users(id),
+    FOREIGN KEY (reviewed_by) REFERENCES users(id),
+    FOREIGN KEY (dispatch_order_id) REFERENCES dispatch_orders(id)
+);
+
+INSERT INTO car_requests (request_no, applicant_id, applicant_name, applicant_dept, destination, purpose, expected_time, status) VALUES
+('CR202406020001', 3, '司机李', '行政部', '市政府', '会议接送', '2024-06-03 09:00:00', 'pending'),
+('CR202406020002', 3, '司机李', '行政部', '火车站', '接站', '2024-06-04 14:00:00', 'pending');

@@ -18,9 +18,13 @@ class VehicleStatus(str, enum.Enum):
 class DispatchStatus(str, enum.Enum):
     PENDING = "pending"
     ASSIGNED = "assigned"
-    IN_PROGRESS = "in_progress"
     COMPLETED = "completed"
     CANCELLED = "cancelled"
+
+class RequestStatus(str, enum.Enum):
+    PENDING = "pending"
+    APPROVED = "approved"
+    REJECTED = "rejected"
 
 class MaintenanceType(str, enum.Enum):
     MAINTENANCE = "maintenance"
@@ -138,3 +142,23 @@ class Expense(Base):
     remark = Column(Text)
     created_at = Column(DateTime, server_default=func.now())
     vehicle = relationship("Vehicle")
+
+class CarRequest(Base):
+    __tablename__ = "car_requests"
+    id = Column(Integer, primary_key=True, index=True)
+    request_no = Column(String(50), unique=True, nullable=False)
+    applicant_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    applicant_name = Column(String(50))
+    applicant_dept = Column(String(50))
+    destination = Column(String(200), nullable=False)
+    purpose = Column(String(200), nullable=False)
+    expected_time = Column(DateTime, nullable=False)
+    status = Column(Enum(RequestStatus), default=RequestStatus.PENDING)
+    reject_reason = Column(Text)
+    dispatch_order_id = Column(Integer, ForeignKey("dispatch_orders.id"))
+    reviewed_by = Column(Integer, ForeignKey("users.id"))
+    reviewed_at = Column(DateTime)
+    created_at = Column(DateTime, server_default=func.now())
+    applicant = relationship("User", foreign_keys=[applicant_id])
+    reviewer = relationship("User", foreign_keys=[reviewed_by])
+    dispatch_order = relationship("DispatchOrder")

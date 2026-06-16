@@ -5,7 +5,6 @@
       <el-select v-model="filterStatus" placeholder="状态筛选" clearable style="width: 140px; margin-left: 12px;">
         <el-option label="待派车" value="pending" />
         <el-option label="已派车" value="assigned" />
-        <el-option label="进行中" value="in_progress" />
         <el-option label="已完成" value="completed" />
       </el-select>
     </div>
@@ -29,8 +28,8 @@
       <el-table-column label="操作" width="220">
         <template #default="{ row }">
           <el-button v-if="row.status === 'pending'" size="small" text type="primary" @click="openAssign(row)">派车</el-button>
-          <el-button v-if="row.status === 'assigned'" size="small" text type="primary" @click="openStart(row)">出车</el-button>
-          <el-button v-if="row.status === 'in_progress'" size="small" text type="success" @click="openComplete(row)">还车</el-button>
+          <el-button v-if="row.status === 'assigned' && !row.actual_start" size="small" text type="primary" @click="openStart(row)">出车</el-button>
+          <el-button v-if="row.status === 'assigned' && row.actual_start" size="small" text type="success" @click="openComplete(row)">还车</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -129,11 +128,11 @@ const filteredList = computed(() => {
 })
 
 function statusText(s) {
-  const map = { pending: '待派车', assigned: '已派车', in_progress: '进行中', completed: '已完成' }
+  const map = { pending: '待派车', assigned: '已派车', completed: '已完成' }
   return map[s] || s
 }
 function statusType(s) {
-  const map = { pending: 'info', assigned: 'warning', in_progress: 'primary', completed: 'success' }
+  const map = { pending: 'info', assigned: 'warning', completed: 'success' }
   return map[s] || 'info'
 }
 

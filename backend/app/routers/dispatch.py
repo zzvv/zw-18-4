@@ -26,7 +26,7 @@ def create_dispatch(data: DispatchOrderCreate, db: Session = Depends(get_db), cu
     db.add(order); db.commit(); db.refresh(order); return order
 
 @router.post("/{oid}/assign")
-def assign_dispatch(oid: int, data: DispatchAssign, db: Session = Depends(get_db), _: DispatchOrder = require_role("admin", "dispatcher")):
+def assign_dispatch(oid: int, data: DispatchAssign, db: Session = Depends(get_db), _ = require_role("admin", "dispatcher")):
     order = db.query(DispatchOrder).filter(DispatchOrder.id == oid).first()
     if not order: raise HTTPException(status_code=404, detail="调度单不存在")
     if order.status != "pending": raise HTTPException(status_code=400, detail="只能对待派车单进行派车")
@@ -43,7 +43,6 @@ def start_dispatch(oid: int, data: DispatchStart, db: Session = Depends(get_db),
     order = db.query(DispatchOrder).filter(DispatchOrder.id == oid).first()
     if not order: raise HTTPException(status_code=404, detail="调度单不存在")
     if order.status != "assigned": raise HTTPException(status_code=400, detail="未派车")
-    order.status = "in_progress"
     order.actual_start = datetime.now()
     order.start_mileage = data.start_mileage
     db.commit(); return {"message": "出车成功"}
@@ -52,7 +51,7 @@ def start_dispatch(oid: int, data: DispatchStart, db: Session = Depends(get_db),
 def complete_dispatch(oid: int, data: DispatchComplete, db: Session = Depends(get_db), current_user=Depends(get_current_user)):
     order = db.query(DispatchOrder).filter(DispatchOrder.id == oid).first()
     if not order: raise HTTPException(status_code=404, detail="调度单不存在")
-    if order.status != "in_progress": raise HTTPException(status_code=400, detail="未出车")
+    if order.status != "assigned": raise HTTPException(status_code=400, detail="未派车")
     order.status = "completed"
     order.actual_end = datetime.now()
     order.end_mileage = data.end_mileage

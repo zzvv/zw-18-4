@@ -7,9 +7,11 @@
       </div>
       <el-menu :default-active="route.path" router class="menu" background-color="#1a1a2e" text-color="#b0b0c0" active-text-color="#409eff">
         <el-menu-item index="/dashboard"><el-icon><Odometer /></el-icon><span>数据看板</span></el-menu-item>
+        <el-menu-item index="/car-request"><el-icon><EditPen /></el-icon><span>用车申请</span></el-menu-item>
+        <el-menu-item index="/request-approval" v-if="userStore.isDispatcher"><el-icon><CircleCheck /></el-icon><span>申请审批</span></el-menu-item>
+        <el-menu-item index="/dispatch"><el-icon><Guide /></el-icon><span>调度派车</span></el-menu-item>
         <el-menu-item index="/vehicles"><el-icon><Van /></el-icon><span>车辆档案</span></el-menu-item>
         <el-menu-item index="/drivers"><el-icon><User /></el-icon><span>司机管理</span></el-menu-item>
-        <el-menu-item index="/dispatch"><el-icon><Guide /></el-icon><span>调度派车</span></el-menu-item>
         <el-menu-item index="/maintenance"><el-icon><FirstAidKit /></el-icon><span>维保管理</span></el-menu-item>
         <el-menu-item index="/expenses"><el-icon><Money /></el-icon><span>费用统计</span></el-menu-item>
         <el-menu-item index="/users" v-if="userStore.isAdmin"><el-icon><UserFilled /></el-icon><span>用户管理</span></el-menu-item>
@@ -40,6 +42,8 @@ const userStore = useUserStore()
 const pageTitle = computed(() => {
   const map = {
     '/dashboard': '数据看板',
+    '/car-request': '用车申请',
+    '/request-approval': '申请审批',
     '/vehicles': '车辆档案',
     '/drivers': '司机管理',
     '/dispatch': '调度派车',

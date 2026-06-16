@@ -196,6 +196,7 @@ class DashboardStats(BaseModel):
     on_duty_vehicles: int
     in_repair_vehicles: int
     total_drivers: int
+    pending_requests: int
     pending_dispatches: int
     completed_dispatches_today: int
     total_expenses_this_month: Decimal
@@ -213,6 +214,42 @@ class UpcomingMaintenance(BaseModel):
     maintenance_type: str
     scheduled_date: Optional[datetime] = None
     days_until: int
+
+class CarRequestOut(BaseModel):
+    id: int
+    request_no: str
+    applicant_id: int
+    applicant_name: Optional[str] = None
+    applicant_dept: Optional[str] = None
+    destination: str
+    purpose: str
+    expected_time: datetime
+    status: str
+    reject_reason: Optional[str] = None
+    dispatch_order_id: Optional[int] = None
+    reviewed_by: Optional[int] = None
+    reviewed_at: Optional[datetime] = None
+    created_at: datetime
+    dispatch_order: Optional[DispatchOrderOut] = None
+
+    class Config:
+        from_attributes = True
+
+class CarRequestCreate(BaseModel):
+    destination: str
+    purpose: str
+    expected_time: datetime
+    applicant_dept: Optional[str] = None
+
+class CarRequestUpdate(BaseModel):
+    destination: Optional[str] = None
+    purpose: Optional[str] = None
+    expected_time: Optional[datetime] = None
+    applicant_dept: Optional[str] = None
+
+class CarRequestReview(BaseModel):
+    approved: bool
+    reject_reason: Optional[str] = None
 
 class DashboardOut(BaseModel):
     stats: DashboardStats

@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from datetime import datetime, timedelta
 from sqlalchemy import func
 from app.core.database import get_db
-from app.models.models import Vehicle, Driver, DispatchOrder, Expense, MaintenanceRecord
+from app.models.models import Vehicle, Driver, DispatchOrder, Expense, MaintenanceRecord, CarRequest
 from app.routers.auth import get_current_user
 
 router = APIRouter()
@@ -16,6 +16,7 @@ def dashboard(db: Session = Depends(get_db), current_user=Depends(get_current_us
     in_repair = db.query(Vehicle).filter(Vehicle.status == "in_repair", Vehicle.is_active == True).count()
     total_drivers = db.query(Driver).filter(Driver.is_active == True).count()
     pending = db.query(DispatchOrder).filter(DispatchOrder.status == "pending").count()
+    pending_requests = db.query(CarRequest).filter(CarRequest.status == "pending").count()
     today = datetime.now().replace(hour=0, minute=0, second=0)
     completed_today = db.query(DispatchOrder).filter(DispatchOrder.status == "completed", DispatchOrder.actual_end >= today).count()
     month_start = today.replace(day=1)
@@ -60,6 +61,7 @@ def dashboard(db: Session = Depends(get_db), current_user=Depends(get_current_us
             "in_repair_vehicles": in_repair,
             "total_drivers": total_drivers,
             "pending_dispatches": pending,
+            "pending_requests": pending_requests,
             "completed_dispatches_today": completed_today,
             "total_expenses_this_month": float(expenses_month or 0),
         },
