@@ -1,5 +1,7 @@
 <template>
   <div>
+    <el-alert v-if="!userStore.isDispatcher" title="无权限访问该页面" type="error" show-icon style="margin-bottom: 16px;" />
+    <template v-if="userStore.isDispatcher">
     <div class="toolbar">
       <el-select v-model="filterStatus" placeholder="状态筛选" clearable style="width: 140px;">
         <el-option label="待审核" value="pending" />
@@ -117,16 +119,19 @@ function formatDateTime(dt) {
 }
 
 async function load() {
+  if (!userStore.isDispatcher) return
   list.value = await listCarRequests({ status: filterStatus.value || undefined })
 }
 
 function openApprove(row) {
+  if (!userStore.isDispatcher) return
   currentRow.value = row
   currentId.value = row.id
   approveVisible.value = true
 }
 
 function openReject(row) {
+  if (!userStore.isDispatcher) return
   currentRow.value = row
   currentId.value = row.id
   rejectForm.value = { reject_reason: '' }
@@ -134,6 +139,7 @@ function openReject(row) {
 }
 
 async function submitApprove() {
+  if (!userStore.isDispatcher) return
   await reviewCarRequest(currentId.value, { approved: true })
   ElMessage.success('审批通过，已生成调度单')
   approveVisible.value = false
@@ -141,6 +147,7 @@ async function submitApprove() {
 }
 
 async function submitReject() {
+  if (!userStore.isDispatcher) return
   if (!rejectFormRef.value) return
   await rejectFormRef.value.validate()
   await reviewCarRequest(currentId.value, { approved: false, reject_reason: rejectForm.value.reject_reason })

@@ -10,6 +10,7 @@
     </div>
     <el-table :data="filteredList" size="small" border>
       <el-table-column prop="request_no" label="申请单号" width="170" />
+      <el-table-column prop="applicant_name" label="申请人" width="100" />
       <el-table-column prop="destination" label="目的地" />
       <el-table-column prop="purpose" label="用车事由" />
       <el-table-column prop="applicant_dept" label="申请部门" width="120" />
@@ -38,8 +39,8 @@
       </el-table-column>
       <el-table-column label="操作" width="160">
         <template #default="{ row }">
-          <el-button v-if="row.status === 'pending' || row.status === 'rejected'" size="small" text type="primary" @click="openEdit(row)">修改</el-button>
-          <el-button v-if="row.status !== 'approved'" size="small" text type="danger" @click="handleDelete(row)">删除</el-button>
+          <el-button v-if="isMine(row) && (row.status === 'pending' || row.status === 'rejected')" size="small" text type="primary" @click="openEdit(row)">修改</el-button>
+          <el-button v-if="isMine(row) && row.status !== 'approved'" size="small" text type="danger" @click="handleDelete(row)">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -71,8 +72,10 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { useUserStore } from '../stores/user.js'
 import { listCarRequests, createCarRequest, updateCarRequest, deleteCarRequest } from '../api/carRequest.js'
 
+const userStore = useUserStore()
 const list = ref([])
 const filterStatus = ref('')
 const createVisible = ref(false)
@@ -110,6 +113,11 @@ function formatDateTime(dt) {
   return new Date(dt).toLocaleString('zh-CN')
 }
 
+function isMine(row) {
+  if (!userStore.userInfo) return false
+  return row.applicant_id === userStore.userInfo.id
+}
+
 async function load() {
   list.value = await listCarRequests({ mine: true })
 }
@@ -127,6 +135,7 @@ function openCreate() {
 }
 
 function openEdit(row) {
+  if (!isMine(row)) return
   editId.value = row.id
   rejectReason.value = row.reject_reason || ''
   form.value = {
@@ -153,6 +162,7 @@ async function submitForm() {
 }
 
 async function handleDelete(row) {
+  if (!isMine(row)) return
   try {
     await ElMessageBox.confirm('确定要删除该申请吗？', '确认', { type: 'warning' })
     await deleteCarRequest(row.id)

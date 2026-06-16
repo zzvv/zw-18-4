@@ -19,6 +19,9 @@ def gen_order_no(db: Session) -> str:
     count = db.query(DispatchOrder).filter(DispatchOrder.created_at >= now.replace(hour=0, minute=0, second=0)).count()
     return f"CC{now.strftime('%Y%m%d')}{str(count + 1).zfill(4)}"
 
+def is_dispatcher(user: User) -> bool:
+    return user.role in ("admin", "dispatcher")
+
 @router.get("", response_model=List[CarRequestOut])
 def list_requests(
     status: Optional[str] = None,
@@ -27,7 +30,9 @@ def list_requests(
     current_user: User = Depends(get_current_user)
 ):
     q = db.query(CarRequest).order_by(CarRequest.created_at.desc())
-    if mine:
+    if not is_dispatcher(current_user):
+        q = q.filter(CarRequest.applicant_id == current_user.id)
+    elif mine:
         q = q.filter(CarRequest.applicant_id == current_user.id)
     if status:
         q = q.filter(CarRequest.status == status)
@@ -38,6 +43,8 @@ def get_request(rid: int, db: Session = Depends(get_db), current_user: User = De
     req = db.query(CarRequest).filter(CarRequest.id == rid).first()
     if not req:
         raise HTTPException(status_code=404, detail="申请不存在")
+    if not is_dispatcher(current_user) and req.applicant_id != current_user.id:
+        raise HTTPException(status_code=403, detail="无权查看该申请")
     return req
 
 @router.post("", response_model=CarRequestOut)

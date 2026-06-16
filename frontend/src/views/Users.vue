@@ -1,5 +1,7 @@
 <template>
   <div>
+    <el-alert v-if="!userStore.isAdmin" title="无权限访问该页面" type="error" show-icon style="margin-bottom: 16px;" />
+    <template v-if="userStore.isAdmin">
     <div class="toolbar">
       <el-button type="primary" @click="openDialog()">新增用户</el-button>
     </div>
@@ -45,34 +47,42 @@
         <el-button type="primary" @click="submit">保存</el-button>
       </template>
     </el-dialog>
+    </template>
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { useUserStore } from '../stores/user.js'
 import { listUsers, createUser, deleteUser } from '../api/user.js'
+
+const userStore = useUserStore()
 
 const list = ref([])
 const dialogVisible = ref(false)
 const form = ref({ role: 'driver' })
 
 async function load() {
+  if (!userStore.isAdmin) return
   list.value = await listUsers()
 }
 
 function openDialog() {
+  if (!userStore.isAdmin) return
   form.value = { role: 'driver' }
   dialogVisible.value = true
 }
 
 async function submit() {
+  if (!userStore.isAdmin) return
   await createUser(form.value)
   dialogVisible.value = false
   await load()
 }
 
 async function remove(id) {
+  if (!userStore.isAdmin) return
   await ElMessageBox.confirm('确认禁用该用户？', '提示', { type: 'warning' })
   await deleteUser(id)
   await load()
